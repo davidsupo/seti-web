@@ -50,7 +50,7 @@ seti-technology/
 │   │   ├── site.ts        Contacto, navegación, redes
 │   │   ├── cities.ts      Ciudades + configuración del mapa
 │   │   ├── services.ts    5 líneas de servicio
-│   │   ├── projects.ts    Casos / proyectos
+│   │   ├── projects.ts    Proyectos reales (fuente: Proyectos.txt) + experiencia por sector
 │   │   ├── process.ts     Metodología de 4 etapas
 │   │   ├── benefits.ts    Beneficios y diferenciales
 │   │   └── faqs.ts        Preguntas frecuentes
@@ -149,7 +149,7 @@ El contenido va en Markdown normal (títulos `##`, listas, tablas, citas…). El
 
 - **Se omitieron misión y visión**, tal como se pidió: no son secciones recomendadas para un sitio corporativo (no aportan información accionable ni SEO útil). En su lugar, la sección «Quiénes somos» usa el texto de bienvenida del brochure y tres diferenciales concretos.
 - **Los datos de contacto** (teléfono, correo, Instagram, sede Trujillo) son exactamente los del PDF.
-- **Los proyectos** (`src/data/projects.ts`) son casos *representativos* del tipo de solución. Reemplázalos por casos reales antes de publicar; no incluyen nombres de clientes.
+- **Los proyectos** (`src/data/projects.ts`) son los 9 proyectos reales de la empresa, tomados de `Proyectos.txt`: título, sector, descripción, soluciones implementadas (o actividades realizadas) y alcance destacado. No incluyen ciudad, año ni métricas que no estén en la fuente. Las imágenes de las tarjetas son ilustraciones del brochure, no fotografías de los proyectos.
 - **Textos redactados**: los párrafos de beneficios, metodología y FAQ se redactaron a partir de los servicios y normativas del brochure. Revísalos con el equipo técnico antes de publicar.
 - El titular del hero reutiliza el del brochure («Seguridad Electrónica · Projects & IA») con el contorno tipográfico en cian de la portada.
 
@@ -168,21 +168,46 @@ El contenido va en Markdown normal (títulos `##`, listas, tablas, citas…). El
 
 ## 8. Despliegue en GitHub Pages
 
-Este proyecto ya está publicado en `https://davidsupo.github.io/seti-web/`.
+El sitio se publica desde el repositorio **`davidsupo/seti-dist`**:
+
+- URL: `https://davidsupo.github.io/seti-dist/`
+- Base del build: `/seti-dist/` (ya configurada en `deploy.config.json`)
+- El repositorio `seti-web` contiene el código; `seti-dist` solo los archivos compilados.
 
 ### Cómo se resuelven las rutas
 
-GitHub Pages publica los repositorios de proyecto en `https://USUARIO.github.io/NOMBRE-REPO/`, **no** en la raíz del dominio. Por eso:
+GitHub Pages publica los repositorios de proyecto en `https://USUARIO.github.io/NOMBRE-REPO/`, **no** en la raíz del dominio. Por eso el sitio se compila con una `base`:
 
-- `astro.config.mjs` calcula `base = '/NOMBRE-REPO/'` automáticamente desde `GITHUB_REPOSITORY` (en Actions) o desde `REPO_FALLBACK` (en local, hoy `seti-web`).
+- `deploy.config.mjs` resuelve la base en este orden: `BASE_PATH` (entorno) → `GITHUB_REPOSITORY` (Actions) → `deploy.config.json` → `REPO_FALLBACK`.
 - Todas las rutas internas e imágenes pasan por `src/lib/base.ts` (`withBase()`), así funcionan igual en la raíz o en un subdirectorio.
 - `public/.nojekyll` evita que GitHub ignore la carpeta `_astro/` (donde van el CSS y el JS).
 - `robots.txt` y `site.webmanifest` se generan en el build respetando la base.
 
-### Opción A — GitHub Actions (recomendada)
+¿Por qué no rutas relativas (`./`)? Porque el sitio es multipágina y tiene enlaces generados por JavaScript (popup del mapa): una ruta relativa cambia de significado según la profundidad de cada página (`/blog/post/` no está a la misma distancia de `_astro/` que `/`). Además canonical, Open Graph, JSON-LD, RSS y sitemap necesitan URLs absolutas. La base única resuelve todo eso de una vez y se configura en un solo comando.
 
-El workflow ya está incluido en `.github/workflows/deploy.yml` y crea el sitio de Pages
-automáticamente si aún no existe (`enablement: true`).
+### Cambiar el repositorio de destino
+
+Si publicas `dist/` en **otro repositorio** (hoy `seti-dist`), la base debe coincidir con ese nombre:
+
+```bash
+npm run deploy:repo -- seti-dist    # → base /seti-dist/
+npm run build                       # dist queda con esa base
+npm run serve                       # revisa en http://localhost:4321/seti-dist/
+```
+
+Si publicas en `USUARIO.github.io` o con dominio propio:
+
+```bash
+npm run deploy:repo -- --root       # → base /
+```
+
+`npm run deploy:repo -- --reset` vuelve al valor por defecto (`seti-web`). El comando escribe `deploy.config.json` y lo usan tanto el build como el servidor local, así que **nunca se desincronizan**.
+
+> En GitHub Actions el nombre del repositorio se detecta solo y tiene prioridad sobre `deploy.config.json`: si despliegas con el workflow, no necesitas configurar nada.
+
+### Alternativa — GitHub Actions desde `seti-web`
+
+Solo si algún día prefieres publicar desde el repositorio del código. El workflow ya está incluido en `.github/workflows/deploy.yml` y crea el sitio de Pages automáticamente si aún no existe (`enablement: true`). En ese caso la base cambia a `/seti-web/` y hay que ajustar `deploy.config.json` (`npm run deploy:repo -- --reset`).
 
 1. Sube los cambios:
 
@@ -204,13 +229,29 @@ No hace falta subir `dist/` ni `node_modules/`: están en `.gitignore` y el work
 > a ejecutar el workflow desde la pestaña Actions → *Re-run all jobs*. Si el repositorio es
 > privado, GitHub Pages requiere un plan de pago.
 
-### Opción B — subir `dist/` a mano
+### Publicar en `seti-dist` (flujo actual)
 
 ```bash
+# 1. Compila y verifica
 npm run build
+npm run serve            # http://localhost:4321/seti-dist/
+npm run check:deploy     # debe decir: "Todo correcto: 0 errores"
+
+# 2. Copia dist/ al clon del repo de publicación (conserva .git y borra lo viejo)
+npm run publish:dist -- "C:\ruta\al\clone\seti-dist"
+
+# 3. Publica
+cd "C:\ruta\al\clone\seti-dist"
+git add -A
+git commit -m "Publicar sitio SETI Technology"
+git push
 ```
 
-Sube **el contenido** de `dist/` a la rama `gh-pages` (incluido el archivo `.nojekyll`) y en **Settings → Pages** elige *Deploy from a branch → gh-pages / (root)*.
+En el repo `seti-dist`: **Settings → Pages → Source: Deploy from a branch → main / (root)**.
+GitHub publica `index.html` y respeta `.nojekyll`, por lo que la carpeta `_astro/` se sirve correctamente.
+
+> El primer clon se hace una sola vez:
+> `git clone https://github.com/davidsupo/seti-dist.git C:\ruta\al\clone\seti-dist`
 
 > ⚠️ Si subes `dist/` a `main`, la carpeta `_astro/` devolverá 404 porque GitHub ignora las carpetas que empiezan con `_`. `.nojekyll` lo evita.
 
@@ -219,21 +260,28 @@ Sube **el contenido** de `dist/` a la rama `gh-pages` (incluido el archivo `.noj
 Ahí el sitio vive en la raíz y la base debe ser `/`:
 
 ```bash
+npm run deploy:repo -- --root
+npm run build
+```
+
+Si además usas dominio propio, define la URL para canonical/OG:
+
+```bash
 # PowerShell
-$env:BASE_PATH='/'; $env:SITE_URL='https://setitechnology.pe'; npm run build
+$env:SITE_URL='https://setitechnology.pe'; npm run build
 
 # bash
-BASE_PATH=/ SITE_URL=https://setitechnology.pe npm run build
+SITE_URL=https://setitechnology.pe npm run build
 ```
 
 En Actions basta con descomentar el bloque `env:` del workflow.
 
 ### Comprobar el despliegue en local
 
-El build normal usa `base = /seti-web/`, así que **no funciona servido en la raíz**. Hay dos formas de revisarlo:
+El build usa la base configurada, así que **no funciona servido en la raíz** con `npx http-server dist`:
 
 ```bash
-# A) respetando la base real de GitHub Pages
+# A) respetando la base (recomendado)
 npm run build
 npm run serve                  # http://127.0.0.1:4321/seti-web/
 npm run check:deploy           # verifica que no haya 404
@@ -265,7 +313,9 @@ npx http-server dist
 - `circulars.py` — recorta las ilustraciones circulares con transparencia.
 - `case_images.py` — genera las portadas de proyectos.
 - `og.py` — genera la imagen Open Graph.
-- `serve.mjs` — servidor estático que respeta la base (`node tools/serve.mjs 4400 /seti-web/`).
+- `serve.mjs` — servidor estático que respeta la base configurada (`npm run serve`).
+- `set-deploy.mjs` — escribe `deploy.config.json` (`npm run deploy:repo`, `--root`, `--reset`).
+- `build-root.mjs` — compila con base `/` (`npm run build:root`).
 - `shoot.mjs`, `segments.mjs`, `mapshots.mjs`, `preview.mjs`, `check-deploy.mjs`, `check-map-base.mjs` — QA visual y verificación de rutas con Puppeteer.
 
 `preview/` guarda capturas de referencia del sitio ya construido (portada, servicios, cobertura, proyectos, blog, artículo, contacto y móvil).

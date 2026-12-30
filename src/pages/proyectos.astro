@@ -5,12 +5,13 @@ import Section from '../components/ui/Section.astro';
 import SectionHeading from '../components/ui/SectionHeading.astro';
 import ProjectCard from '../components/ProjectCard.astro';
 import Cta from '../components/sections/Cta.astro';
-import { projects, sectors } from '../data/projects';
+import Icon from '../components/ui/Icon.astro';
+import { projects, sectorExperience } from '../data/projects';
 import { breadcrumbSchema, organizationSchema } from '../lib/schema';
 
 const title = 'Proyectos';
 const description =
-  'Casos representativos de proyectos de seguridad electrónica: industria, retail, educación, minería y corporativo en Perú.';
+  'Proyectos de seguridad electrónica ejecutados por SETI TECHNOLOGY: videovigilancia IP, alarmas de intrusión, detección de incendios, analítica de video, cercos eléctricos y redes.';
 ---
 
 <BaseLayout
@@ -28,21 +29,21 @@ const description =
     eyebrow="Proyectos"
     title="Sistemas que ya están en operación"
     highlight="en operación"
-    description="Cada proyecto empieza con un riesgo concreto y termina con un sistema probado. Estos son algunos de los escenarios que resolvemos."
+    description="Proyectos ejecutados por SETI TECHNOLOGY en distintos sectores, con soluciones adaptadas a las necesidades de cada entorno."
     breadcrumb={[{ label: 'Proyectos', href: '/proyectos/' }]}
   >
     <ul class="sectors">
-      {sectors.map((sector) => <li>{sector}</li>)}
+      {sectorExperience.map((item) => <li>{item.name}</li>)}
     </ul>
   </PageHero>
 
   <Section>
     <div class="container">
       <SectionHeading
-        eyebrow="Casos"
+        eyebrow="Proyectos"
         title="Proyectos por sector"
         highlight="sector"
-        description="Los datos de cada caso son representativos del tipo de solución implementada."
+        description={`${projects.length} proyectos con las soluciones implementadas y el alcance de cada uno.`}
       />
 
       <div class="grid">
@@ -54,6 +55,35 @@ const description =
           ))
         }
       </div>
+    </div>
+  </Section>
+
+  <Section tone="mist">
+    <div class="container">
+      <SectionHeading
+        eyebrow="Experiencia"
+        title="Nuestra experiencia en diferentes sectores"
+        highlight="diferentes sectores"
+        description="Desarrollamos soluciones tecnológicas adaptadas a las necesidades de cada entorno."
+      />
+
+      <ul class="exp">
+        {
+          sectorExperience.map((item, index) => (
+            <li class="exp-card" data-reveal style={`--reveal-delay:${index * 80}ms`}>
+              <span class="exp-card__num" aria-hidden="true">
+                {String(index + 1).padStart(2, '0')}
+              </span>
+              <span class="exp-card__icon" aria-hidden="true">
+                <Icon name={item.icon as any} size={24} />
+              </span>
+              <h3 class="exp-card__name">{item.name}</h3>
+              <p class="exp-card__desc">{item.description}</p>
+              <span class="exp-card__line" aria-hidden="true"></span>
+            </li>
+          ))
+        }
+      </ul>
     </div>
   </Section>
 
@@ -83,10 +113,154 @@ const description =
     display: grid;
     gap: 1.25rem;
     margin-top: 2.5rem;
+    align-items: stretch;
   }
 
   .grid > :global(*) {
     min-width: 0;
+  }
+
+  /* ---------- Experiencia por sector ---------- */
+  .exp {
+    display: grid;
+    gap: 1.15rem;
+    margin-top: 2.75rem;
+  }
+
+  .exp-card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+    min-height: 0;
+    padding: 1.7rem 1.6rem 1.8rem;
+    overflow: hidden;
+    isolation: isolate;
+    color: #fff;
+    background:
+      radial-gradient(120% 110% at 100% 0%, rgba(41, 226, 249, 0.14) 0%, transparent 55%),
+      linear-gradient(155deg, #0f3a5c 0%, #082439 55%, #04141f 100%);
+    border: 1px solid rgba(41, 226, 249, 0.16);
+    border-radius: var(--radius-lg);
+    transition:
+      transform var(--dur) var(--ease-out),
+      border-color var(--dur) var(--ease-out),
+      box-shadow var(--dur) var(--ease-out);
+  }
+
+  .exp-card::before {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    top: -110px;
+    right: -90px;
+    width: 240px;
+    height: 240px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(41, 226, 249, 0.35), transparent 68%);
+    opacity: 0.45;
+    transition:
+      opacity 400ms var(--ease-out),
+      transform 400ms var(--ease-out);
+  }
+
+  .exp-card:hover {
+    transform: translateY(-5px);
+    border-color: rgba(41, 226, 249, 0.55);
+    box-shadow: 0 30px 55px -32px rgba(4, 20, 31, 0.85);
+  }
+
+  .exp-card:hover::before {
+    opacity: 1;
+    transform: scale(1.18);
+  }
+
+  .exp-card__num {
+    position: absolute;
+    top: 0.85rem;
+    right: 1.2rem;
+    font-family: var(--font-display);
+    font-size: 3.6rem;
+    font-weight: 700;
+    line-height: 1;
+    letter-spacing: 0.02em;
+    color: transparent;
+    -webkit-text-stroke: 1px rgba(41, 226, 249, 0.38);
+    pointer-events: none;
+    transition:
+      color 350ms var(--ease-out),
+      -webkit-text-stroke-color 350ms var(--ease-out);
+  }
+
+  .exp-card:hover .exp-card__num {
+    color: rgba(41, 226, 249, 0.14);
+    -webkit-text-stroke-color: rgba(41, 226, 249, 0.85);
+  }
+
+  .exp-card__icon {
+    display: grid;
+    place-items: center;
+    width: 52px;
+    height: 52px;
+    margin-bottom: 0.5rem;
+    border-radius: 14px;
+    color: var(--cyan-300);
+    background: rgba(41, 226, 249, 0.1);
+    border: 1px solid rgba(41, 226, 249, 0.3);
+    transition:
+      background var(--dur) var(--ease-out),
+      color var(--dur) var(--ease-out),
+      border-color var(--dur) var(--ease-out),
+      transform var(--dur) var(--ease-out);
+  }
+
+  .exp-card:hover .exp-card__icon {
+    background: var(--cyan-300);
+    border-color: var(--cyan-300);
+    color: var(--navy-950);
+    transform: translateY(-2px);
+  }
+
+  .exp-card__name {
+    max-width: 17ch;
+    font-size: var(--step-1);
+    line-height: 1.05;
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+    color: #fff;
+  }
+
+  .exp-card__desc {
+    max-width: 34ch;
+    font-size: 0.86rem;
+    line-height: 1.65;
+    color: rgba(255, 255, 255, 0.64);
+  }
+
+  .exp-card__line {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 2px;
+    background: linear-gradient(90deg, var(--cyan-300), var(--teal-400) 70%, transparent);
+    transform: scaleX(0);
+    transform-origin: left center;
+    transition: transform 400ms var(--ease-out);
+  }
+
+  .exp-card:hover .exp-card__line {
+    transform: scaleX(1);
+  }
+
+  @media (min-width: 620px) {
+    .exp {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .exp-card {
+      min-height: 15.5rem;
+    }
   }
 
   @media (min-width: 720px) {
@@ -97,6 +271,10 @@ const description =
 
   @media (min-width: 1024px) {
     .grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .exp {
       grid-template-columns: repeat(3, minmax(0, 1fr));
     }
   }

@@ -1,14 +1,16 @@
-// Servidor estático local que respeta la base de GitHub Pages.
+// Servidor estático local que respeta la base configurada del sitio.
 // Uso: node tools/serve.mjs [puerto] [base]
-//   node tools/serve.mjs 4321 /seti-technology/
+//   npm run serve                      → usa la base de deploy.config.json
+//   node tools/serve.mjs 4321 /mi-repo/
 import { createServer } from 'node:http';
 import { promises as fs } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { resolveDeploy } from '../deploy.config.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', 'dist');
 const port = Number(process.argv[2] ?? 4321);
-const base = (process.argv[3] ?? '/').replace(/\/?$/, '/');
+const base = (process.argv[3] ?? resolveDeploy().base).replace(/\/?$/, '/');
 
 const MIME = {
   '.html': 'text/html; charset=utf-8',

@@ -28,8 +28,8 @@ export const site = {
     whatsapp: '51914725255',
   },
   email: {
-    label: 'SETI_TECHNOLOGY@OUTLOOK.ES',
-    href: 'mailto:SETI_TECHNOLOGY@OUTLOOK.ES',
+    label: 'contacto@setitechnology.com',
+    href: 'mailto:contacto@setitechnology.com',
   },
   social: {
     instagram: {

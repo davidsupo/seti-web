@@ -1,9 +1,10 @@
-// Verifica que el build funcione servido bajo la base de GitHub Pages.
+// Verifica que el build funcione servido bajo la base configurada.
 // Uso: node tools/check-deploy.mjs [puerto] [base]
 import puppeteer from 'puppeteer-core';
+import { resolveDeploy } from '../deploy.config.mjs';
 
-const PORT = process.argv[2] ?? 4400;
-const BASE = (process.argv[3] ?? '/seti-technology/').replace(/\/?$/, '/');
+const PORT = process.argv[2] ?? 4321;
+const BASE = (process.argv[3] ?? resolveDeploy().base).replace(/\/?$/, '/');
 const ORIGIN = `http://127.0.0.1:${PORT}`;
 const EDGE = 'C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe';
 

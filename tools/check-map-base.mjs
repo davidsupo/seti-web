@@ -1,9 +1,10 @@
-// Verifica el mapa interactivo servido bajo la base de GitHub Pages.
+// Verifica el mapa interactivo servido bajo la base configurada.
 // Uso: node tools/check-map-base.mjs [puerto] [base]
 import puppeteer from 'puppeteer-core';
+import { resolveDeploy } from '../deploy.config.mjs';
 
-const PORT = process.argv[2] ?? 4400;
-const BASE = (process.argv[3] ?? '/seti-web/').replace(/\/?$/, '/');
+const PORT = process.argv[2] ?? 4321;
+const BASE = (process.argv[3] ?? resolveDeploy().base).replace(/\/?$/, '/');
 const EDGE = 'C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe';
 
 const browser = await puppeteer.launch({
